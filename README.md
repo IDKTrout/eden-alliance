@@ -13,7 +13,7 @@ Everything comes from the Google Sheet **Eden Guild Alliance 4.1**. The site rea
 
 | Tab | Pulls from | Holds |
 |---|---|---|
-| `web_guilds` | Discord Bot | name, order, category, leader, deputies, purpose, region, guild ID, status, colour, players. **No Discord IDs.** |
+| `web_guilds` | Discord Bot | name, order, category, leader, deputies, purpose, region, guild ID, status, colour, players. **No Discord IDs.** Status is `Active`, `Inactive` (the guild is no longer active) or `Left` (the guild left the alliance). Inactive and Left guilds are not counted in the totals; each has its own section at the end of the directory, and their past results stay. |
 | `web_expeditions` | Expedition Log | expedition, guild, map, league. **No player names.** |
 | `web_settings` | Lists, plus typed rows | the current expedition, when member counts were last updated, and `inactive_from` (typed in, like `Hades: S10, Ignivar: S12`): an inactive guild's expedition rows from that expedition on are left off the site |
 | `web_abex` | VoT Log | AbEx (Vault of Time) results for Eden guilds: season, guild, server, region, dim, time, damage, percent, rank. Season 2 is left off the site (before AbEx went global). |

@@ -56,6 +56,8 @@ export interface Guild {
   /** The in-game guild ID, or '' when the sheet doesn't have it (some inactive guilds). */
   gameId: string;
   active: boolean;
+  /** Status "Left" on the sheet: the guild still exists but is no longer in the alliance. */
+  left: boolean;
   name: string;
   order: number;
   category: string;
@@ -81,13 +83,14 @@ const emblemFor = (name: string) => {
 
 const slug = (name: string) => name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'guild';
 
-/** Every guild on the sheet, active and inactive. */
+/** Every guild on the sheet: active, inactive, and those that left the alliance. */
 export const guilds: Guild[] = parseCsv(guildsCsv)
   .filter((r) => r.name)
   .map((r) => ({
     id: r.guild_id ? r.guild_id.replace(/,/g, '') : slug(r.name),
     gameId: r.guild_id.replace(/,/g, ''),
-    active: !/^inactive$/i.test(r.status),
+    active: !/^(inactive|left)$/i.test(r.status.trim()),
+    left: /^left$/i.test(r.status.trim()),
     name: r.name,
     order: num(r.order) ?? 999,
     category: r.category || 'Guild',
@@ -103,10 +106,12 @@ export const guilds: Guild[] = parseCsv(guildsCsv)
   .sort((a, b) => a.order - b.order);
 
 export const activeGuilds = guilds.filter((g) => g.active);
-/** Inactive guilds, listed apart at the end of the directory: by region, then name. */
-export const inactiveGuilds = guilds
-  .filter((g) => !g.active)
-  .sort((a, b) => (a.region ?? 999) - (b.region ?? 999) || a.name.localeCompare(b.name));
+// Listed apart at the end of the directory: by region, then name.
+const byRegionThenName = (a: Guild, b: Guild) => (a.region ?? 999) - (b.region ?? 999) || a.name.localeCompare(b.name);
+/** Guilds that are no longer active. */
+export const inactiveGuilds = guilds.filter((g) => !g.active && !g.left).sort(byRegionThenName);
+/** Guilds that left the alliance. */
+export const leftGuilds = guilds.filter((g) => g.left).sort(byRegionThenName);
 
 /** Active guilds in one category, in display order. Regional guilds go by region, then guild ID. */
 export function guildsIn(category: string): Guild[] {

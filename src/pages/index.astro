@@ -1,11 +1,12 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import Emblem from '../components/Emblem.astro';
-import { activeGuilds, inactiveGuilds, guildsIn, categories, categoryHeading, regions, activeRegions, totalPlayers, currentExpedition, fmtInt, fmtDate, updated, guildPowerOf, fmtPower } from '../lib/data';
+import { activeGuilds, inactiveGuilds, leftGuilds, guildsIn, categories, categoryHeading, regions, activeRegions, totalPlayers, currentExpedition, fmtInt, fmtDate, updated, guildPowerOf, fmtPower } from '../lib/data';
 
 const sections = [
-  ...categories.map((cat) => ({ heading: categoryHeading(cat), list: guildsIn(cat), inactive: false })),
-  ...(inactiveGuilds.length ? [{ heading: 'Inactive Guilds', list: inactiveGuilds, inactive: true }] : []),
+  ...categories.map((cat) => ({ heading: categoryHeading(cat), list: guildsIn(cat), inactive: false, note: '', tag: '' })),
+  ...(inactiveGuilds.length ? [{ heading: 'Inactive Guilds', list: inactiveGuilds, inactive: true, note: 'Guilds that were part of the alliance and are no longer active.', tag: 'Inactive' }] : []),
+  ...(leftGuilds.length ? [{ heading: 'Left the Alliance', list: leftGuilds, inactive: true, note: 'Guilds that used to be part of the alliance and have since left it.', tag: 'Left' }] : []),
 ];
 ---
 <Layout>
@@ -41,14 +42,14 @@ const sections = [
     {sections.map((sec) => (
       <section class:list={['cat', { inactive: sec.inactive }]} data-cat>
         <h3 class="cat-h">{sec.heading}</h3>
-        {sec.inactive && <p class="muted small">Guilds that were part of the alliance and are no longer active.</p>}
+        {sec.note && <p class="muted small">{sec.note}</p>}
         <ul class="grid">
           {sec.list.map((g) => (
             <li class="g" style={`--gc:${g.color}`} data-region={g.region ?? ''} data-text={[g.name, g.leader, ...g.deputies, g.gameId].join(' ').toLowerCase()}>
               <a href={`/guild/${g.id}/`}>
                 <Emblem guild={g} size={64} />
                 <span class="g-body">
-                  <span class="g-top"><strong>{g.name}</strong>{sec.inactive && <span class="tag">Inactive</span>}</span>
+                  <span class="g-top"><strong>{g.name}</strong>{sec.tag && <span class="tag">{sec.tag}</span>}</span>
                   <span class="g-meta">Region {g.region ?? '—'}{g.gameId ? ` · ID ${g.gameId}` : ''}</span>
                   {sec.inactive
                     ? <span class="g-meta">Was a {g.category.toLowerCase()}</span>

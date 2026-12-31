@@ -20,7 +20,7 @@ const sameRegion = guilds.filter((o) => o.active && o.region === g.region && o.i
   <section class="head" style={`--gc:${g.color}`}>
     <Emblem guild={g} size={128} eager />
     <div class="page-head">
-      <span class="eyebrow">{g.active ? g.category : `Inactive · was a ${g.category.toLowerCase()}`} · Region {g.region ?? '—'}</span>
+      <span class="eyebrow">{g.active ? g.category : `${g.left ? 'Left the alliance' : 'Inactive'} · was a ${g.category.toLowerCase()}`} · Region {g.region ?? '—'}</span>
       <h1>{g.name}</h1>
       {g.purpose && <p class="lede">{g.purpose}</p>}
     </div>
@@ -35,7 +35,7 @@ const sameRegion = guilds.filter((o) => o.active && o.region === g.region && o.i
     <div class="tile"><span class="k">Members</span><span class="v">{g.players || '—'}</span></div>
     {gp && <a class="tile" href="/power/"><span class="k">Total power</span><span class="v">{fmtPower(gp.total)}</span><span class="muted small">#{gp.rank} of {guildPower.length} guilds</span></a>}
     <div class="tile"><span class="k">Region</span><span class="v">{g.region ?? '—'}</span></div>
-    <div class="tile"><span class="k">Status</span><span class="v status">{g.status}</span></div>
+    <div class="tile"><span class="k">Status</span><span class="v status">{g.left ? 'Left the alliance' : g.status}</span></div>
   </div>
 
   {(g.leader || g.deputies.length > 0) && <section class="card">
