@@ -11,14 +11,16 @@
 //   DISCORD_CLIENT_ID, DISCORD_CLIENT_SECRET   from the Discord application (OAuth2 page)
 //   SESSION_SECRET                             any long random string; signs the login cookie
 //   ALLOWED_DISCORD_IDS                        Discord user IDs allowed in, separated by commas
-//   GITHUB_DISPATCH_TOKEN                      GitHub token that may start this repo's workflows
-//                                              (used by the 3-hourly timer below)
+//   GITHUB_DISPATCH_TOKEN                      GitHub token that may start workflows (Actions: read
+//                                              and write) in eden-alliance AND eden-rankings
+//                                              (used by the timers below)
 // Optional, for role-based access later (both needed to turn it on):
 //   DISCORD_GUILD_ID                           the Eden Discord server ID
 //   ALLOWED_ROLE_IDS                           role IDs allowed in, separated by commas
 
 const SESSION_COOKIE = 'eden_session';
 const STATE_COOKIE = 'eden_oauth';
+const RANKINGS_CRON = '*/15 * * * *'; // must match the Event Rankings line in wrangler.jsonc
 const SESSION_DAYS = 7; // roles are re-checked at each login, so keep sessions fairly short
 
 export default {
@@ -35,19 +37,20 @@ export default {
     return env.ASSETS.fetch(request);
   },
 
-  // Every 3 hours (triggers.crons in wrangler.jsonc): ask GitHub to run the "Refresh sheet data"
-  // workflow. GitHub's own schedule often runs hours late or skips runs; Cloudflare's timer doesn't.
+  // Timers (triggers.crons in wrangler.jsonc) that ask GitHub to run a site's refresh-data.yml
+  // workflow: this site every 3 hours, event-rankings.edenafk.com every 15 minutes. GitHub's own
+  // schedule often runs hours late or skips runs; Cloudflare's timer doesn't.
   async scheduled(event, env, ctx) {
-    ctx.waitUntil(startRefresh(env));
+    ctx.waitUntil(startRefresh(env, event.cron === RANKINGS_CRON ? 'eden-rankings' : 'eden-alliance'));
   },
 };
 
-async function startRefresh(env) {
+async function startRefresh(env, repo) {
   if (!env.GITHUB_DISPATCH_TOKEN) {
-    console.warn('GITHUB_DISPATCH_TOKEN is not set; skipping the data refresh');
+    console.warn('GITHUB_DISPATCH_TOKEN is not set; skipping the data refresh', repo);
     return;
   }
-  const res = await fetch('https://api.github.com/repos/IDKTrout/eden-alliance/actions/workflows/refresh-data.yml/dispatches', {
+  const res = await fetch(`https://api.github.com/repos/IDKTrout/${repo}/actions/workflows/refresh-data.yml/dispatches`, {
     method: 'POST',
     headers: {
       authorization: `Bearer ${env.GITHUB_DISPATCH_TOKEN}`,
@@ -57,8 +60,8 @@ async function startRefresh(env) {
     },
     body: JSON.stringify({ ref: 'main' }),
   });
-  if (res.status === 204) console.log('Started the data refresh on GitHub');
-  else console.error(`Could not start the data refresh: HTTP ${res.status} ${(await res.text()).slice(0, 200)}`);
+  if (res.status === 204) console.log(`Started the ${repo} data refresh on GitHub`);
+  else console.error(`Could not start the ${repo} data refresh: HTTP ${res.status} ${(await res.text()).slice(0, 200)}`);
 }
 
 // ---------- members pages ----------

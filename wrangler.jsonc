@@ -7,8 +7,9 @@
   "main": "src/worker.js",
   "compatibility_date": "2026-10-01",
   "keep_vars": true,
-  // Starts the sheet data refresh on GitHub every 3 hours (see scheduled() in src/worker.js).
-  "triggers": { "crons": ["23 */3 * * *"] },
+  // Start the data refreshes on GitHub (see scheduled() in src/worker.js): this site every 3 hours,
+  // and event-rankings.edenafk.com every 15 minutes.
+  "triggers": { "crons": ["23 */3 * * *", "*/15 * * * *"] },
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS",

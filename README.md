@@ -41,6 +41,7 @@ Emblems come from the **Eden Guild Emblems** Drive folder, named after the guild
 ## How it updates
 
 - `.github/workflows/refresh-data.yml` downloads the published tabs every 3 hours and commits any change to `src/data/`, which makes Cloudflare rebuild the site. To update right away: **Actions** tab → **Refresh sheet data** → **Run workflow**.
+- GitHub's own timer runs hours late, so this site's Cloudflare Worker (`src/worker.js`, `scheduled()`) starts that workflow on time. It also starts the Event Rankings refresh (repo `eden-rankings`) every 15 minutes. Both use the Worker secret `GITHUB_DISPATCH_TOKEN`, a GitHub token that needs **Actions: read and write** on both repositories.
 - The publish ID is in `sheet.config.json` (or the `SHEET_PUB_ID` environment variable).
 
 ## Working on it locally
